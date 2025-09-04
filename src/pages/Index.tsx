@@ -1,12 +1,36 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Header } from "@/components/Header";
+import { PortfolioOverview } from "@/components/PortfolioOverview";
+import { MarketData } from "@/components/MarketData";
+import { TradingInterface } from "@/components/TradingInterface";
+import { TransactionHistory } from "@/components/TransactionHistory";
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      <main className="container mx-auto px-6 py-8">
+        {/* Portfolio Overview */}
+        <PortfolioOverview />
+        
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Market Data - Takes 2 columns on large screens */}
+          <div className="lg:col-span-2">
+            <MarketData />
+          </div>
+          
+          {/* Trading Interface - Takes 1 column */}
+          <div>
+            <TradingInterface />
+          </div>
+        </div>
+        
+        {/* Transaction History - Full width */}
+        <div className="mt-8">
+          <TransactionHistory />
+        </div>
+      </main>
     </div>
   );
 };
