@@ -3,6 +3,7 @@ import { PortfolioOverview } from "@/components/PortfolioOverview";
 import { MarketData } from "@/components/MarketData";
 import { TradingInterface } from "@/components/TradingInterface";
 import { TransactionHistory } from "@/components/TransactionHistory";
+import { TechnicalIndicators } from "@/components/TechnicalIndicators";
 
 const Index = () => {
   return (
@@ -24,6 +25,11 @@ const Index = () => {
           <div>
             <TradingInterface />
           </div>
+        </div>
+        
+        {/* Transaction History - Full width */}
+        <div className="mt-8">
+          <TechnicalIndicators />
         </div>
         
         {/* Transaction History - Full width */}
