@@ -1,11 +1,14 @@
+import { useState } from "react";
 import { Header } from "@/components/Header";
 import { PortfolioOverview } from "@/components/PortfolioOverview";
 import { MarketData } from "@/components/MarketData";
 import { TradingInterface } from "@/components/TradingInterface";
 import { TransactionHistory } from "@/components/TransactionHistory";
 import { TechnicalIndicators } from "@/components/TechnicalIndicators";
+import { TradingViewChart } from "@/components/TradingViewChart";
 
 const Index = () => {
+  const [selectedCoin, setSelectedCoin] = useState("BTCUSDT");
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -18,13 +21,24 @@ const Index = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Market Data - Takes 2 columns on large screens */}
           <div className="lg:col-span-2">
-            <MarketData />
+            <MarketData 
+              onCoinSelect={setSelectedCoin} 
+              selectedCoin={selectedCoin}
+            />
           </div>
           
           {/* Trading Interface - Takes 1 column */}
           <div>
             <TradingInterface />
           </div>
+        </div>
+
+        {/* TradingView Chart - Full width */}
+        <div className="mt-8">
+          <TradingViewChart 
+            symbol={selectedCoin}
+            onSymbolChange={setSelectedCoin}
+          />
         </div>
         
         {/* Transaction History - Full width */}
