@@ -138,7 +138,7 @@ export const TradingViewChart = ({ symbol = "BTCUSDT", onSymbolChange }: Trading
       {/* TradingView Chart */}
       <Card className="bg-gradient-to-br from-card to-secondary/30 border-border/50">
         <CardContent className="p-0">
-          <div className="relative h-[600px] w-full">
+          <div className="relative h-[500px] w-full">
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center bg-card/80 backdrop-blur-sm z-10">
                 <div className="text-center space-y-2">
@@ -150,7 +150,7 @@ export const TradingViewChart = ({ symbol = "BTCUSDT", onSymbolChange }: Trading
             <div 
               ref={container} 
               className="h-full w-full"
-              style={{ minHeight: "600px" }}
+              style={{ minHeight: "500px" }}
             />
           </div>
         </CardContent>
