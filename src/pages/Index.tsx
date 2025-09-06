@@ -34,7 +34,7 @@ const Index = () => {
         </div>
 
         {/* TradingView Chart - Full width */}
-        <div className="mt-4">
+        <div className="mt-2">
           <TradingViewChart 
             symbol={selectedCoin}
             onSymbolChange={setSelectedCoin}
