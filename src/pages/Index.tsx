@@ -6,6 +6,7 @@ import { TradingInterface } from "@/components/TradingInterface";
 import { TransactionHistory } from "@/components/TransactionHistory";
 import { TechnicalIndicators } from "@/components/TechnicalIndicators";
 import { TradingViewChart } from "@/components/TradingViewChart";
+import { AIAnalysis } from "@/components/AIAnalysis";
 
 const Index = () => {
   const [selectedCoin, setSelectedCoin] = useState("BTCUSDT");
@@ -41,7 +42,14 @@ const Index = () => {
           />
         </div>
         
-        {/* Transaction History - Full width */}
+        {/* AI Analysis - Full width */}
+        <div className="mt-8">
+          <AIAnalysis 
+            selectedCoin={selectedCoin}
+          />
+        </div>
+        
+        {/* Technical Indicators - Full width */}
         <div className="mt-8">
           <TechnicalIndicators />
         </div>
