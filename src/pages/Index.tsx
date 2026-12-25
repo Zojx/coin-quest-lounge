@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Header } from "@/components/Header";
 import { PortfolioOverview } from "@/components/PortfolioOverview";
 import { MarketData } from "@/components/MarketData";
@@ -6,49 +5,43 @@ import { TradingInterface } from "@/components/TradingInterface";
 import { TransactionHistory } from "@/components/TransactionHistory";
 import { TradingViewChart } from "@/components/TradingViewChart";
 import { AIAnalysis } from "@/components/AIAnalysis";
+import { TechnicalIndicators } from "@/components/TechnicalIndicators";
+import { OpenPositions } from "@/components/OpenPositions";
 
 const Index = () => {
-  const [selectedCoin, setSelectedCoin] = useState("BTCUSDT");
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       <main className="container mx-auto px-6 py-8">
-        {/* Portfolio Overview */}
-        <PortfolioOverview />
-        
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Market Data - Takes 2 columns on large screens */}
+        <div id="portfolio">
+          <PortfolioOverview />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8" id="markets">
           <div className="lg:col-span-2">
-            <MarketData 
-              onCoinSelect={setSelectedCoin} 
-              selectedCoin={selectedCoin}
-            />
+            <MarketData />
           </div>
-          
-          {/* Trading Interface - Takes 1 column */}
-          <div>
+
+          <div id="trade">
             <TradingInterface />
           </div>
         </div>
 
-        {/* TradingView Chart - Full width */}
+        <OpenPositions />
+
         <div className="mt-2">
-          <TradingViewChart 
-            symbol={selectedCoin}
-            onSymbolChange={setSelectedCoin}
-          />
+          <TradingViewChart />
         </div>
-        
-        {/* AI Analysis - Full width */}
+
+        <div className="mt-8" id="analytics">
+          <TechnicalIndicators />
+        </div>
+
         <div className="mt-8">
-          <AIAnalysis 
-            selectedCoin={selectedCoin}
-          />
+          <AIAnalysis />
         </div>
-        
-        {/* Transaction History - Full width */}
+
         <div className="mt-8">
           <TransactionHistory />
         </div>

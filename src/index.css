@@ -124,3 +124,9 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+.tradingview-widget-container,
+.tradingview-widget-container__widget {
+  height: 100%;
+  width: 100%;
+}

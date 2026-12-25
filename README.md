@@ -1,73 +1,28 @@
-# Welcome to your Lovable project
+# CryptoTrade Pro
 
-## Project info
+Live crypto trading and analytics dashboard built with Vite, React, TypeScript, shadcn/ui, and Recharts.
 
-**URL**: https://lovable.dev/projects/1d6edb7f-c748-46c3-94d5-214153d17f1a
+## Features
 
-## How can I edit this code?
+- Live public market data from Binance (`data-api.binance.vision`) with CoinGecko fallback
+- In-memory and `localStorage` caching, 15s ticker refresh, and stale-data fallback
+- Pair switching across BTC, ETH, SOL, BNB, XRP, ADA, DOGE, and AVAX vs USDT
+- Real RSI (14), MACD (12, 26, 9), SMA 20/50, EMA 12/26, and Bollinger Bands from OHLCV candles
+- Deterministic Buy/Sell/Neutral signals with confidence and plain-language explanations
+- Paper-trading engine with market and limit orders, 0.1% fees, and a persistent 10,000 USDT wallet
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/1d6edb7f-c748-46c3-94d5-214153d17f1a) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Run locally
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Scripts
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- `npm run dev` — start the Vite dev server
+- `npm run build` — production build
+- `npm run lint` — ESLint
+- `npm test` — unit tests for indicators, signals, and paper trading
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/1d6edb7f-c748-46c3-94d5-214153d17f1a) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Paper balances, open orders, and trade history are stored in the browser under `coin-quest-paper-wallet-v1`. Use **Reset Portfolio** to restore the starting 10,000 USDT wallet.
