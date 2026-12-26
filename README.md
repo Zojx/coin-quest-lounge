@@ -26,3 +26,15 @@ npm run dev
 - `npm test` — unit tests for indicators, signals, and paper trading
 
 Paper balances, open orders, and trade history are stored in the browser under `coin-quest-paper-wallet-v1`. Use **Reset Portfolio** to restore the starting 10,000 USDT wallet.
+
+## iOS (Capacitor)
+
+The native wrapper lives in `ios/App` with bundle id `com.termin.coinquestlounge`.
+
+```sh
+npm run build
+npx cap sync ios
+npx cap open ios
+```
+
+GitHub Actions workflow `.github/workflows/ios-testflight.yml` can be started manually. Leave `sign_ios` and `upload_testflight` as `false` for an unsigned archive, or set them to `true` after adding the Apple signing and App Store Connect secrets.

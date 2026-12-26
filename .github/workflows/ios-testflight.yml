@@ -1,0 +1,187 @@
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      sign_ios:
+        description: Sign the iOS archive with Apple Distribution
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      upload_testflight:
+        description: Upload the signed IPA to TestFlight
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    env:
+      BUNDLE_ID: com.termin.coinquestlounge
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Install CocoaPods
+        run: cd ios/App && pod install
+
+      - name: Verify bundle identifier
+        run: grep -F 'PRODUCT_BUNDLE_IDENTIFIER = com.termin.coinquestlounge;' ios/App/App.xcodeproj/project.pbxproj
+
+      - name: Check signing inputs
+        id: signing
+        env:
+          SIGN_IOS: ${{ inputs.sign_ios }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ "$SIGN_IOS" = "true" ] \
+            && [ -n "$APPLE_CERTIFICATE_BASE64" ] \
+            && [ -n "$APPLE_CERTIFICATE_PASSWORD" ] \
+            && [ -n "$APPLE_PROVISIONING_PROFILE_BASE64" ] \
+            && [ -n "$APPLE_TEAM_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Unsigned archive: sign_ios is false or Apple signing secrets are missing."
+          fi
+
+      - name: Import Apple signing assets
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          CERT_PATH="$RUNNER_TEMP/apple_certificate.p12"
+          PROFILE_PATH="$RUNNER_TEMP/apple_profile.mobileprovision"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          echo "KEYCHAIN_PASSWORD=$KEYCHAIN_PASSWORD" >> "$GITHUB_ENV"
+          echo "CERT_PATH=$CERT_PATH" >> "$GITHUB_ENV"
+          echo "PROFILE_PATH=$PROFILE_PATH" >> "$GITHUB_ENV"
+
+          echo -n "$APPLE_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          echo -n "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+          echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+
+          /usr/libexec/PlistBuddy -c "Set :teamID $APPLE_TEAM_ID" ios_export/ExportOptions-app-store.plist
+          /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.termin.coinquestlounge $PROFILE_NAME" ios_export/ExportOptions-app-store.plist
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          path = Path("ios/App/App.xcodeproj/project.pbxproj")
+          text = path.read_text()
+          team = os.environ["APPLE_TEAM_ID"]
+          profile = os.environ["PROFILE_NAME"]
+          text = text.replace("CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;")
+          text = text.replace('CODE_SIGN_IDENTITY = "iPhone Developer";', 'CODE_SIGN_IDENTITY = "Apple Distribution";')
+          if "DEVELOPMENT_TEAM" not in text:
+              text = text.replace(
+                  "CODE_SIGN_STYLE = Manual;",
+                  f'CODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = {team};\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{profile}";',
+              )
+          path.write_text(text)
+          PY
+
+      - name: Archive signed iOS app
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          mkdir -p build
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive
+
+      - name: Export signed IPA
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          mkdir -p build/ipa
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportOptionsPlist ios_export/ExportOptions-app-store.plist \
+            -exportPath build/ipa
+
+      - name: Archive unsigned iOS app
+        if: steps.signing.outputs.enabled != 'true'
+        run: |
+          mkdir -p build build/ipa
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath build/App.xcarchive CODE_SIGNING_ALLOWED=NO archive
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: coin-quest-lounge-ios
+          path: |
+            build/ipa
+            build/App.xcarchive
+          if-no-files-found: warn
+
+      - name: Upload IPA to TestFlight
+        if: steps.signing.outputs.enabled == 'true' && inputs.upload_testflight == 'true'
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          echo -n "$APP_STORE_CONNECT_PRIVATE_KEY_BASE64" | base64 --decode > "$KEY_PATH"
+          IPA_FILE="$(find build/ipa -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA_FILE" ]; then
+            echo "No IPA found in build/ipa"
+            exit 1
+          fi
+          xcrun altool --upload-app --type ios -f "$IPA_FILE" --apiKey "$APP_STORE_CONNECT_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+
+      - name: Clean up signing files
+        if: always()
+        run: |
+          if [ -n "${KEYCHAIN_PATH:-}" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+          rm -f "${CERT_PATH:-}" "${PROFILE_PATH:-}" "$RUNNER_TEMP/profile.plist" || true
+          rm -f "${ASC_KEY_PATH:-}" || true
+          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles" || true
+          rm -rf "$HOME/.appstoreconnect/private_keys" || true
