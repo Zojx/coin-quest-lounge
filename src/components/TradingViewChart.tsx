@@ -3,95 +3,91 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BarChart3, TrendingUp, TrendingDown } from "lucide-react";
+import { useTrading } from "@/hooks/useTrading";
+import { SUPPORTED_PAIRS, getPair } from "@/lib/symbols";
+import { formatPercent, formatPrice } from "@/lib/format";
 
-interface TradingViewChartProps {
-  symbol?: string;
-  onSymbolChange?: (symbol: string) => void;
-}
-
-export const TradingViewChart = ({ symbol = "BTCUSDT", onSymbolChange }: TradingViewChartProps) => {
+export const TradingViewChart = () => {
+  const { selectedSymbol, setSelectedSymbol, tickerBySymbol } = useTrading();
   const container = useRef<HTMLDivElement>(null);
-  const [selectedSymbol, setSelectedSymbol] = useState(symbol);
   const [isLoading, setIsLoading] = useState(true);
+  const selectedTicker = tickerBySymbol[selectedSymbol];
+  const selectedPair = getPair(selectedSymbol);
 
-  const popularCoins = [
-    { symbol: "BTCUSDT", name: "Bitcoin", price: "$43,892", change: "+1.87%" },
-    { symbol: "ETHUSDT", name: "Ethereum", price: "$2,634", change: "+2.34%" },
-    { symbol: "BNBUSDT", name: "BNB", price: "$315", change: "-0.45%" },
-    { symbol: "SOLUSDT", name: "Solana", price: "$98.45", change: "+3.21%" },
-    { symbol: "ADAUSDT", name: "Cardano", price: "$0.485", change: "+1.12%" },
-    { symbol: "XRPUSDT", name: "XRP", price: "$0.625", change: "-1.89%" },
-  ];
-
-  const handleSymbolChange = (newSymbol: string) => {
-    setSelectedSymbol(newSymbol);
+  useEffect(() => {
     setIsLoading(true);
-    onSymbolChange?.(newSymbol);
-    
-    // Clear the existing widget
-    if (container.current) {
-      container.current.innerHTML = '';
-    }
-    
-    // Small delay to ensure DOM is ready
-    setTimeout(() => {
-      initWidget(newSymbol);
-    }, 100);
-  };
+    const node = container.current;
+    if (!node) return;
 
-  const initWidget = (currentSymbol: string) => {
-    if (container.current && typeof window !== 'undefined') {
+    let cancelled = false;
+    let resizeObserver: ResizeObserver | null = null;
+    const timeouts: number[] = [];
+
+    const mountWidget = () => {
+      if (cancelled || !container.current) return;
+      const host = container.current;
+      if (host.clientWidth < 100) {
+        timeouts.push(window.setTimeout(mountWidget, 50));
+        return;
+      }
+
+      host.innerHTML = "";
+      const widget = document.createElement("div");
+      widget.className = "tradingview-widget-container__widget";
+      widget.style.height = "100%";
+      widget.style.width = "100%";
+
       const script = document.createElement("script");
       script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
       script.type = "text/javascript";
       script.async = true;
       script.innerHTML = JSON.stringify({
         autosize: true,
-        symbol: `BINANCE:${currentSymbol}`,
+        symbol: `BINANCE:${selectedSymbol}`,
         interval: "15",
         timezone: "Etc/UTC",
         theme: "dark",
         style: "1",
         locale: "en",
-        allow_symbol_change: true,
+        allow_symbol_change: false,
         calendar: false,
         support_host: "https://www.tradingview.com",
-        container_id: "tradingview_chart",
-        studies: [
-          "RSI@tv-basicstudies",
-          "MACD@tv-basicstudies",
-          "Volume@tv-basicstudies"
-        ],
+        studies: ["RSI@tv-basicstudies", "MACD@tv-basicstudies", "Volume@tv-basicstudies"],
         show_popup_button: true,
         popup_width: "1000",
         popup_height: "650",
-        no_referrer_policy: false
+        width: "100%",
+        height: "100%",
+        no_referrer_policy: false,
       });
 
-      // Clear existing content and add new script
-      container.current.innerHTML = '';
-      const chartContainer = document.createElement('div');
-      chartContainer.id = 'tradingview_chart';
-      chartContainer.style.height = '100%';
-      chartContainer.style.width = '100%';
-      
-      container.current.appendChild(chartContainer);
-      container.current.appendChild(script);
-      
-      // Set loading to false after a short delay
-      setTimeout(() => setIsLoading(false), 2000);
-    }
-  };
+      host.appendChild(widget);
+      host.appendChild(script);
 
-  useEffect(() => {
-    initWidget(selectedSymbol);
-  }, []);
+      const notifyResize = () => window.dispatchEvent(new Event("resize"));
+      timeouts.push(window.setTimeout(notifyResize, 300));
+      timeouts.push(window.setTimeout(notifyResize, 1200));
+      timeouts.push(window.setTimeout(() => setIsLoading(false), 2000));
 
-  const selectedCoin = popularCoins.find(coin => coin.symbol === selectedSymbol);
+      resizeObserver = new ResizeObserver(() => notifyResize());
+      resizeObserver.observe(host);
+    };
+
+    const frame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(mountWidget);
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+      timeouts.forEach((id) => window.clearTimeout(id));
+      resizeObserver?.disconnect();
+      node.innerHTML = "";
+    };
+  }, [selectedSymbol]);
 
   return (
     <div className="space-y-4">
-      {/* Coin Selection */}
       <Card className="bg-gradient-to-br from-card to-secondary/30 border-border/50">
         <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
@@ -99,20 +95,23 @@ export const TradingViewChart = ({ symbol = "BTCUSDT", onSymbolChange }: Trading
               <BarChart3 className="h-5 w-5 text-primary" />
               <CardTitle className="text-lg">Advanced Chart</CardTitle>
             </div>
-            {selectedCoin && (
+            {selectedTicker && (
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-                  {selectedCoin.name}
+                  {selectedPair.name}
                 </Badge>
-                <span className="font-semibold">{selectedCoin.price}</span>
-                <span className={`flex items-center gap-1 text-sm ${
-                  selectedCoin.change.startsWith('+') ? 'text-success' : 'text-danger'
-                }`}>
-                  {selectedCoin.change.startsWith('+') ? 
-                    <TrendingUp className="h-3 w-3" /> : 
+                <span className="font-semibold">{formatPrice(selectedTicker.lastPrice)}</span>
+                <span
+                  className={`flex items-center gap-1 text-sm ${
+                    selectedTicker.priceChangePercent >= 0 ? "text-success" : "text-danger"
+                  }`}
+                >
+                  {selectedTicker.priceChangePercent >= 0 ? (
+                    <TrendingUp className="h-3 w-3" />
+                  ) : (
                     <TrendingDown className="h-3 w-3" />
-                  }
-                  {selectedCoin.change}
+                  )}
+                  {formatPercent(selectedTicker.priceChangePercent)}
                 </span>
               </div>
             )}
@@ -120,25 +119,24 @@ export const TradingViewChart = ({ symbol = "BTCUSDT", onSymbolChange }: Trading
         </CardHeader>
         <CardContent className="pt-0">
           <div className="flex flex-wrap gap-2 mb-4">
-            {popularCoins.map((coin) => (
+            {SUPPORTED_PAIRS.map((pair) => (
               <Button
-                key={coin.symbol}
-                variant={selectedSymbol === coin.symbol ? "default" : "outline"}
+                key={pair.symbol}
+                variant={selectedSymbol === pair.symbol ? "default" : "outline"}
                 size="sm"
-                onClick={() => handleSymbolChange(coin.symbol)}
+                onClick={() => setSelectedSymbol(pair.symbol)}
                 className="transition-all duration-200"
               >
-                {coin.name}
+                {pair.name}
               </Button>
             ))}
           </div>
         </CardContent>
       </Card>
 
-      {/* TradingView Chart */}
       <Card className="bg-gradient-to-br from-card to-secondary/30 border-border/50">
         <CardContent className="p-0">
-          <div className="relative h-[600px] w-full">
+          <div className="relative h-[600px] w-full overflow-hidden">
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center bg-card/80 backdrop-blur-sm z-10">
                 <div className="text-center space-y-2">
@@ -147,10 +145,9 @@ export const TradingViewChart = ({ symbol = "BTCUSDT", onSymbolChange }: Trading
                 </div>
               </div>
             )}
-            <div 
-              ref={container} 
-              className="h-full w-full"
-              style={{ minHeight: "600px" }}
+            <div
+              ref={container}
+              className="tradingview-widget-container h-full w-full overflow-hidden"
             />
           </div>
         </CardContent>
