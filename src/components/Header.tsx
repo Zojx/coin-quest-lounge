@@ -2,11 +2,12 @@ import { Bell, Settings, User, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { FeedbackHeaderButton } from "@/components/FeedbackDialog";
 import { useTrading } from "@/hooks/useTrading";
 import { sourceLabel } from "@/lib/market/client";
 import { formatTimestamp } from "@/lib/format";
 
-export const Header = () => {
+export const Header = ({ onOpenFeedback }: { onOpenFeedback: () => void }) => {
   const { marketSource, marketStale, lastUpdated, marketError } = useTrading();
 
   return (
@@ -55,6 +56,7 @@ export const Header = () => {
                 Updated {formatTimestamp(lastUpdated)}
               </span>
             )}
+            <FeedbackHeaderButton onClick={onOpenFeedback} />
             <Button variant="ghost" size="icon">
               <Bell className="h-4 w-4" />
             </Button>

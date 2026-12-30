@@ -10,6 +10,7 @@ Live crypto trading and analytics dashboard built with Vite, React, TypeScript, 
 - Real RSI (14), MACD (12, 26, 9), SMA 20/50, EMA 12/26, and Bollinger Bands from OHLCV candles
 - Deterministic Buy/Sell/Neutral signals with confidence and plain-language explanations
 - Paper-trading engine with market and limit orders, 0.1% fees, and a persistent 10,000 USDT wallet
+- Hebrew RTL feedback modal (`שלח משוב`) with 1–5 stars, categories, and on-device review
 
 ## Run locally
 
@@ -23,9 +24,11 @@ npm run dev
 - `npm run dev` — start the Vite dev server
 - `npm run build` — production build
 - `npm run lint` — ESLint
-- `npm test` — unit tests for indicators, signals, and paper trading
+- `npm test` — unit tests for indicators, signals, paper trading, and feedback storage
 
 Paper balances, open orders, and trade history are stored in the browser under `coin-quest-paper-wallet-v1`. Use **Reset Portfolio** to restore the starting 10,000 USDT wallet.
+
+UX feedback is stored only on the current device under `coin-quest-feedback-v1`. There is no backend, so entries stay local until they are exported or deleted.
 
 ## iOS (Capacitor)
 
