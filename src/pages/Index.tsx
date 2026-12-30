@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Header } from "@/components/Header";
+import { FeedbackDialog, FeedbackFloatingButton } from "@/components/FeedbackDialog";
 import { PortfolioOverview } from "@/components/PortfolioOverview";
 import { MarketData } from "@/components/MarketData";
 import { TradingInterface } from "@/components/TradingInterface";
@@ -9,11 +11,13 @@ import { TechnicalIndicators } from "@/components/TechnicalIndicators";
 import { OpenPositions } from "@/components/OpenPositions";
 
 const Index = () => {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <Header onOpenFeedback={() => setFeedbackOpen(true)} />
 
-      <main className="container mx-auto px-6 py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main className="container mx-auto px-6 py-8 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]">
         <div id="portfolio">
           <PortfolioOverview />
         </div>
@@ -46,6 +50,9 @@ const Index = () => {
           <TransactionHistory />
         </div>
       </main>
+
+      {!feedbackOpen && <FeedbackFloatingButton onClick={() => setFeedbackOpen(true)} />}
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </div>
   );
 };

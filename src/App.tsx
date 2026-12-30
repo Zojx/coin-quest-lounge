@@ -21,7 +21,7 @@ const App = () => (
     <TooltipProvider>
       <TradingProvider>
         <Toaster />
-        <Sonner />
+        <Sonner position="top-center" />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
