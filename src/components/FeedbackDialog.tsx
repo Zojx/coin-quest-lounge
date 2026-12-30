@@ -100,7 +100,7 @@ function StarRating({
               onClick={() => onChange(star)}
             >
               <Star
-                className={cn("h-7 w-7 transition-transform", filled && "fill-current", selected && "scale-110")}
+                className={cn("h-6 w-6 transition-transform sm:h-7 sm:w-7", filled && "fill-current", selected && "scale-110")}
               />
             </button>
           );
@@ -285,7 +285,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
             </div>
 
             <TabsContent value="compose" className="mt-0 px-5 py-4">
-              <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+              <form className="space-y-4" onSubmit={handleSubmit} noValidate>
                 <StarRating
                   value={rating}
                   hoverValue={hoverRating}
@@ -304,7 +304,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
                     aria-labelledby="feedback-category-label"
                     aria-required="true"
                     aria-invalid={Boolean(errors.category)}
-                    className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+                    className="grid grid-cols-3 gap-2"
                   >
                     {FEEDBACK_CATEGORIES.map((option) => {
                       const selected = category === option;
@@ -315,7 +315,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
                           role="radio"
                           aria-checked={selected}
                           className={cn(
-                            "rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "rounded-lg border px-2 py-2 text-xs leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-sm",
                             selected
                               ? "border-primary bg-primary/15 text-foreground"
                               : "border-border bg-secondary/40 text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -350,7 +350,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
                       setErrors((current) => ({ ...current, message: undefined }));
                     }}
                     placeholder="ספרו מה עבד טוב, מה נתקע, או איזה שיפור היה עוזר לכם..."
-                    className="min-h-[120px] resize-none text-right"
+                    className="min-h-[96px] resize-none text-right sm:min-h-[120px]"
                     aria-invalid={Boolean(errors.message)}
                     aria-required="true"
                   />
