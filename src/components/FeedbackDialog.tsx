@@ -258,9 +258,9 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
     >
       <DialogContent
         dir="rtl"
-        className="max-h-[min(90dvh,720px)] w-[calc(100%-1.5rem)] max-w-lg overflow-hidden p-0 sm:rounded-xl [&>button.absolute]:left-4 [&>button.absolute]:right-auto"
+        className="flex max-h-[min(90dvh,720px)] w-[calc(100%-1.5rem)] max-w-lg flex-col gap-0 overflow-y-auto p-0 sm:rounded-xl [&>button.absolute]:left-4 [&>button.absolute]:right-auto"
       >
-        <div className="flex max-h-[min(90dvh,720px)] flex-col">
+        <div className="flex flex-col">
           <DialogHeader className="space-y-2 border-b border-border px-5 pb-4 pt-5 text-right sm:text-right">
             <DialogTitle className="flex items-center gap-2 text-right">
               <MessageSquarePlus className="h-5 w-5 text-primary" />
@@ -271,7 +271,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col" dir="rtl">
+          <Tabs value={tab} onValueChange={setTab} className="flex flex-col" dir="rtl">
             <div className="px-5 pt-4">
               <TabsList className="grid h-auto w-full grid-cols-2">
                 <TabsTrigger value="compose">משוב חדש</TabsTrigger>
@@ -284,7 +284,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
               </TabsList>
             </div>
 
-            <TabsContent value="compose" className="mt-0 min-h-0 flex-1 overflow-y-auto px-5 py-4">
+            <TabsContent value="compose" className="mt-0 px-5 py-4">
               <form className="space-y-5" onSubmit={handleSubmit} noValidate>
                 <StarRating
                   value={rating}
@@ -369,7 +369,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
               </form>
             </TabsContent>
 
-            <TabsContent value="saved" className="mt-0 flex min-h-0 flex-1 flex-col px-5 py-4">
+            <TabsContent value="saved" className="mt-0 flex flex-col px-5 py-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">{deviceNote}</p>
                 <div className="flex items-center gap-2">
@@ -389,7 +389,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
                   עדיין אין משובים שמורים במכשיר.
                 </div>
               ) : (
-                <ScrollArea className="h-[min(46dvh,380px)] pe-3">
+                <ScrollArea className="max-h-[min(46dvh,380px)] pe-3">
                   <ul className="space-y-3">
                     {entries.map((entry) => (
                       <li key={entry.id} className="rounded-lg border border-border bg-card/60 p-3">
@@ -402,11 +402,11 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
                               </Badge>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                              {formatFeedbackTimestamp(entry.createdAt)}
+                              <span dir="ltr">{formatFeedbackTimestamp(entry.createdAt)}</span>
                               {" · "}
-                              {entry.symbol}
+                              <span dir="ltr">{entry.symbol}</span>
                               {" · "}
-                              {platformLabel(entry.platform)}
+                              <span dir="ltr">{platformLabel(entry.platform)}</span>
                             </p>
                           </div>
                           <Button
@@ -440,7 +440,7 @@ export function FeedbackHeaderButton({ onClick }: { onClick: () => void }) {
       type="button"
       variant="outline"
       size="sm"
-      className="gap-1.5 border-primary/30 bg-primary/10 text-foreground hover:bg-primary/20"
+      className="h-9 w-9 gap-1.5 border-primary/30 bg-primary/10 px-0 text-foreground hover:bg-primary/20 sm:h-9 sm:w-auto sm:px-3"
       onClick={onClick}
       aria-label="שלח משוב"
     >

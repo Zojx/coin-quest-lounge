@@ -12,13 +12,13 @@ export const Header = ({ onOpenFeedback }: { onOpenFeedback: () => void }) => {
 
   return (
     <header className="safe-area-header border-b border-border bg-card/50 backdrop-blur-sm sticky z-50">
-      <div className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-primary to-success rounded-lg flex items-center justify-center">
+      <div className="container mx-auto px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-success">
               <TrendingUp className="h-5 w-5 text-white" />
             </div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
+            <h1 className="truncate text-base font-bold bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent sm:text-xl">
               CryptoTrade Pro
             </h1>
           </div>
@@ -38,7 +38,7 @@ export const Header = ({ onOpenFeedback }: { onOpenFeedback: () => void }) => {
             </a>
           </nav>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <Badge
               variant="outline"
               className={
@@ -57,13 +57,13 @@ export const Header = ({ onOpenFeedback }: { onOpenFeedback: () => void }) => {
               </span>
             )}
             <FeedbackHeaderButton onClick={onOpenFeedback} />
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" className="hidden sm:inline-flex">
               <Bell className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" className="hidden sm:inline-flex">
               <Settings className="h-4 w-4" />
             </Button>
-            <Avatar className="h-8 w-8">
+            <Avatar className="hidden h-8 w-8 sm:flex">
               <AvatarImage src="/placeholder-avatar.jpg" />
               <AvatarFallback>
                 <User className="h-4 w-4" />
